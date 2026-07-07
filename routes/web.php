@@ -5,6 +5,7 @@ use App\Http\Controllers\BukuController;
 use App\Http\Controllers\AnggotaController;
 use App\Http\Controllers\TransaksiController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes (tanpa auth)
@@ -16,6 +17,9 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Global Search
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
 
     // Specific routes for Buku (must be before the resource route)
     Route::get('/buku/search', [BukuController::class, 'search'])->name('buku.search');
@@ -37,6 +41,10 @@ Route::middleware(['auth'])->group(function () {
     // Route untuk export CSV
     Route::get('/buku/export', [BukuController::class, 'export'])
         ->name('buku.export');
+
+    // Route untuk export Excel
+    Route::get('/buku/export-excel', [BukuController::class, 'exportExcel'])
+        ->name('buku.export-excel');
 
     // Resource route untuk Buku
     Route::resource('buku', BukuController::class);

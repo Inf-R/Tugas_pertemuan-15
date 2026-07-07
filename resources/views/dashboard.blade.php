@@ -76,6 +76,72 @@
     </div>
 </div>
 
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card bg-secondary text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 text-white-50">Total Transaksi</h6>
+                        <h2 class="mb-0 fw-bold">{{ $totalTransaksi }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-receipt" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-info text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 text-white-50">Buku Tersedia</h6>
+                        <h2 class="mb-0 fw-bold">{{ $bukuTersedia }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-bookshelf" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-dark text-white h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1 text-white-50">Denda Bulan Ini</h6>
+                        <h4 class="mb-0 fw-bold">Rp {{ number_format($dendaBulanIni, 0, ',', '.') }}</h4>
+                    </div>
+                    <div>
+                        <i class="bi bi-cash-stack" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark h-100 shadow-sm border-0">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1" style="opacity: 0.7;">Buku Habis</h6>
+                        <h2 class="mb-0 fw-bold">{{ $bukuHabis }}</h2>
+                    </div>
+                    <div>
+                        <i class="bi bi-x-circle" style="font-size: 3rem; opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Widget Buku Terlambat (Tugas 3) --}}
 @if($jumlahTerlambat > 0)
 <div class="row mb-4">
@@ -141,6 +207,54 @@
 </div>
 @endif
 
+{{-- Charts (Praktikum 2 - Enhanced Dashboard) --}}
+<div class="row mb-4 g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-graph-up text-primary"></i> Transaksi 6 Bulan Terakhir</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartTransaksi" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-pie-chart text-success"></i> Top 5 Buku Populer</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartBuku" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{-- Charts Advanced (Fitur Tambahan) --}}
+<div class="row mb-4 g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-bar-chart-line text-primary"></i> Top 10 Buku Terpopuler</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartBukuTop10" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-warning"></i> Status Transaksi</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="chartStatusTransaksi" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row mb-4">
     <!-- Quick Actions -->
     <div class="col-md-12 mb-4">
@@ -199,7 +313,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse(\App\Models\Transaksi::with(['anggota', 'buku'])->latest()->take(5)->get() as $transaksi)
+                            @forelse($recentTransaksi as $transaksi)
                             <tr>
                                 <td class="ps-4 py-3"><span class="fw-medium">{{ $transaksi->kode_transaksi }}</span></td>
                                 <td class="py-3">{{ $transaksi->anggota->nama }}</td>
@@ -230,5 +344,137 @@
             </div>
         </div>
     </div>
+
+    <!-- Top 5 Anggota Teraktif -->
+    <div class="col-md-12 mt-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="card-title mb-0 fw-bold"><i class="bi bi-trophy text-warning"></i> Top 5 Anggota Teraktif</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4 py-3">#</th>
+                                <th class="py-3">Nama</th>
+                                <th class="py-3">Kode Anggota</th>
+                                <th class="pe-4 py-3">Jumlah Transaksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($anggotaTeraktif as $i => $agt)
+                            <tr>
+                                <td class="ps-4 py-3">{{ $i + 1 }}</td>
+                                <td class="py-3 fw-medium">{{ $agt->nama }}</td>
+                                <td class="py-3"><code>{{ $agt->kode_anggota }}</code></td>
+                                <td class="pe-4 py-3">
+                                    <span class="badge bg-primary px-3 py-2 rounded-pill">{{ $agt->transaksis_count }}</span>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Belum ada data transaksi</td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Line chart — Transaksi 6 bulan terakhir (Pinjam vs Kembali)
+    new Chart(document.getElementById('chartTransaksi'), {
+        type: 'line',
+        data: {
+            labels: @json($chartBulan->pluck('bulan')),
+            datasets: [
+                {
+                    label: 'Peminjaman',
+                    data: @json($chartBulan->pluck('pinjam')),
+                    borderColor: '#0d6efd',
+                    backgroundColor: 'rgba(13,110,253,0.1)',
+                    tension: 0.3,
+                    fill: true,
+                },
+                {
+                    label: 'Pengembalian',
+                    data: @json($chartBulan->pluck('kembali')),
+                    borderColor: '#198754',
+                    backgroundColor: 'rgba(25,135,84,0.1)',
+                    tension: 0.3,
+                    fill: true,
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // Pie chart — Top 5 Buku Populer
+    new Chart(document.getElementById('chartBuku'), {
+        type: 'pie',
+        data: {
+            labels: @json($bukuPopuler->pluck('judul')),
+            datasets: [{
+                data: @json($bukuPopuler->pluck('transaksis_count')),
+                backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#dc3545', '#6f42c1']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // Bar chart — Top 10 Buku Terpopuler
+    new Chart(document.getElementById('chartBukuTop10'), {
+        type: 'bar',
+        data: {
+            labels: @json($bukuPopulerTop10->pluck('judul')),
+            datasets: [{
+                label: 'Jumlah Dipinjam',
+                data: @json($bukuPopulerTop10->pluck('transaksis_count')),
+                backgroundColor: '#0d6efd',
+                borderRadius: 4,
+            }]
+        },
+        options: {
+            responsive: true,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { beginAtZero: true, ticks: { precision: 0 } }
+            }
+        }
+    });
+
+    // Donut chart — Status Transaksi
+    new Chart(document.getElementById('chartStatusTransaksi'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Dikembalikan', 'Dipinjam (Tepat Waktu)', 'Terlambat'],
+            datasets: [{
+                data: [
+                    {{ $statusDikembalikan }},
+                    {{ $statusDipinjamTepatWaktu }},
+                    {{ $statusTerlambat }}
+                ],
+                backgroundColor: ['#198754', '#ffc107', '#dc3545']
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+@endpush

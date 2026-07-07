@@ -7,6 +7,8 @@ use App\Http\Requests\StoreBukuRequest;
 use App\Http\Requests\UpdateBukuRequest;
 use Illuminate\Http\Request;
 use App\Models\Buku;
+use App\Exports\BukuExport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BukuController extends Controller
 {
@@ -265,6 +267,14 @@ class BukuController extends Controller
             return redirect()->back()
                 ->with('error', 'Gagal menghapus buku: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Export books data to Excel (.xlsx) file.
+     */
+    public function exportExcel()
+    {
+        return Excel::download(new BukuExport, 'buku_' . date('Y-m-d_His') . '.xlsx');
     }
 
     /**

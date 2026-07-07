@@ -54,6 +54,17 @@
                 </li>
             </ul>
 
+            <!-- Global Search -->
+            <form class="d-flex me-lg-3 my-2 my-lg-0" action="{{ route('search') }}" method="GET">
+                <input class="form-control form-control-sm me-2" type="search" name="q"
+                       placeholder="Cari buku, anggota, transaksi..."
+                       value="{{ request('q') }}"
+                       style="min-width: 220px;">
+                <button class="btn btn-sm btn-light" type="submit">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+
             <!-- Right Side Of Navbar (Settings Dropdown) -->
             <ul class="navbar-nav ms-auto">
                 <!-- Authentication Links -->

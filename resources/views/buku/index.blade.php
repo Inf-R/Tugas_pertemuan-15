@@ -14,6 +14,9 @@
     <a href="{{ route('buku.export') }}" class="btn btn-success">
         <i class="bi bi-download"></i> Export CSV
     </a>
+    <a href="{{ route('buku.export-excel') }}" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-excel"></i> Export Excel
+    </a>
 </div>
  
 {{-- Statistik Cards --}}

@@ -12,6 +12,9 @@
         <a href="{{ route('transaksi.laporan.pdf', request()->query()) }}" class="btn btn-danger" target="_blank">
             <i class="bi bi-file-earmark-pdf"></i> Export PDF
         </a>
+        <button type="button" class="btn btn-success" onclick="window.print()">
+            <i class="bi bi-printer"></i> Cetak
+        </button>
     </div>
 </div>
 
@@ -65,7 +68,7 @@
 
 {{-- Ringkasan --}}
 <div class="row mb-4 g-3">
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card border-primary shadow-sm border-0">
             <div class="card-body text-center">
                 <h6 class="text-muted"><i class="bi bi-receipt"></i> Total Transaksi</h6>
@@ -73,19 +76,27 @@
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="card border-danger shadow-sm border-0">
-            <div class="card-body text-center">
-                <h6 class="text-muted"><i class="bi bi-cash-coin"></i> Total Denda</h6>
-                <h2 class="fw-bold text-danger">Rp {{ number_format($totalDenda, 0, ',', '.') }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
         <div class="card border-warning shadow-sm border-0">
             <div class="card-body text-center">
                 <h6 class="text-muted"><i class="bi bi-hourglass-split"></i> Masih Dipinjam</h6>
                 <h2 class="fw-bold text-warning">{{ $transaksis->where('status', 'Dipinjam')->count() }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success shadow-sm border-0">
+            <div class="card-body text-center">
+                <h6 class="text-muted"><i class="bi bi-check-circle"></i> Dikembalikan</h6>
+                <h2 class="fw-bold text-success">{{ $transaksis->where('status', 'Dikembalikan')->count() }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger shadow-sm border-0">
+            <div class="card-body text-center">
+                <h6 class="text-muted"><i class="bi bi-cash-coin"></i> Total Denda</h6>
+                <h2 class="fw-bold text-danger">Rp {{ number_format($totalDenda, 0, ',', '.') }}</h2>
             </div>
         </div>
     </div>
@@ -153,4 +164,14 @@
         </div>
     </div>
 </div>
+
+{{-- Print-friendly CSS --}}
+<style>
+    @media print {
+        nav, footer, .btn, form { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+        body { background: #fff !important; }
+        a[href]::after { content: none !important; }
+    }
+</style>
 @endsection
